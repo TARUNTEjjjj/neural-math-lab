@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "project": "neural-math-lab",
   "title": "Neural Math Lab resources",
-  "fetchedAt": "2026-12-07T14:05:33.650Z",
-  "attemptedAt": "2026-12-07T14:05:20.807Z",
+  "fetchedAt": "2026-12-08T14:49:57.300Z",
+  "attemptedAt": "2026-12-08T14:49:44.205Z",
   "status": "live",
   "errors": [],
   "excludedSeeds": [],
@@ -38,13 +38,13 @@
       "license": "MIT",
       "category": "foundations",
       "sourceQuery": "topic:neural-network topic:from-scratch",
-      "fetchedAt": "2026-12-07T14:05:21.357Z",
+      "fetchedAt": "2026-12-08T14:49:44.695Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:neural-network topic:from-scratch"
       ],
-      "score": 65.45,
+      "score": 65.42,
       "reason": "Neural network foundations resource; 1291 GitHub stars."
     },
     {
@@ -69,13 +69,13 @@
       "license": "MIT",
       "category": "foundations",
       "sourceQuery": "topic:neural-network topic:from-scratch",
-      "fetchedAt": "2026-12-07T14:05:21.357Z",
+      "fetchedAt": "2026-12-08T14:49:44.695Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:neural-network topic:from-scratch"
       ],
-      "score": 59.56,
+      "score": 59.55,
       "reason": "Neural network foundations resource; 938 GitHub stars."
     },
     {
@@ -84,20 +84,20 @@
       "url": "https://github.com/karpathy/micrograd",
       "description": "A tiny scalar-valued autograd engine and a neural net library on top of it with PyTorch-like API",
       "topics": [],
-      "stars": 19294,
-      "forks": 3065,
+      "stars": 19315,
+      "forks": 3066,
       "pushedAt": "2026-08-03T04:04:05.000Z",
       "license": "MIT",
       "category": "foundations",
       "sourceQuery": "repo:karpathy/micrograd",
-      "fetchedAt": "2026-12-07T14:05:23.775Z",
+      "fetchedAt": "2026-12-08T14:49:47.080Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:karpathy/micrograd"
       ],
-      "score": 48.85,
-      "reason": "Neural network foundations resource; 19294 GitHub stars."
+      "score": 48.84,
+      "reason": "Neural network foundations resource; 19315 GitHub stars."
     },
     {
       "id": 152166877,
@@ -130,7 +130,7 @@
       "license": null,
       "category": "foundations",
       "sourceQuery": "repo:d2l-ai/d2l-en",
-      "fetchedAt": "2026-12-07T14:05:26.178Z",
+      "fetchedAt": "2026-12-08T14:49:49.511Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
@@ -163,20 +163,20 @@
         "pytorch",
         "robotics"
       ],
-      "stars": 22223,
-      "forks": 3732,
-      "pushedAt": "2026-12-04T13:24:24.000Z",
+      "stars": 22227,
+      "forks": 3733,
+      "pushedAt": "2026-12-08T14:24:44.000Z",
       "license": "Apache-2.0",
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:machine-learning topic:datasets language:Python"
       ],
-      "score": 76.65,
-      "reason": "Datasets and scientific tools resource; 22223 GitHub stars."
+      "score": 76.73,
+      "reason": "Datasets and scientific tools resource; 22227 GitHub stars."
     },
     {
       "id": 132975485,
@@ -206,18 +206,18 @@
         "weak-supervision"
       ],
       "stars": 11770,
-      "forks": 947,
+      "forks": 948,
       "pushedAt": "2026-01-13T17:39:04.000Z",
       "license": "Apache-2.0",
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:machine-learning topic:datasets language:Python"
       ],
-      "score": 55.62,
+      "score": 55.61,
       "reason": "Datasets and scientific tools resource; 11770 GitHub stars."
     },
     {
@@ -249,13 +249,13 @@
       "license": null,
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:machine-learning topic:datasets language:Python"
       ],
-      "score": 53.25,
+      "score": 53.24,
       "reason": "Datasets and scientific tools resource; 1911 GitHub stars."
     },
     {
@@ -284,13 +284,13 @@
       "license": null,
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:machine-learning topic:datasets language:Python"
       ],
-      "score": 53.22,
+      "score": 53.2,
       "reason": "Datasets and scientific tools resource; 546 GitHub stars."
     },
     {
@@ -302,20 +302,20 @@
         "numpy",
         "python"
       ],
-      "stars": 33662,
+      "stars": 33678,
       "forks": 13107,
-      "pushedAt": "2026-12-07T01:21:13.000Z",
+      "pushedAt": "2026-12-07T21:19:05.000Z",
       "license": null,
       "category": "datasets",
       "sourceQuery": "repo:numpy/numpy",
-      "fetchedAt": "2026-12-07T14:05:33.650Z",
+      "fetchedAt": "2026-12-08T14:49:57.300Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:numpy/numpy"
       ],
       "score": 47.62,
-      "reason": "Datasets and scientific tools resource; 33662 GitHub stars."
+      "reason": "Datasets and scientific tools resource; 33678 GitHub stars."
     },
     {
       "id": 132709824,
@@ -337,12 +337,12 @@
         "vuejs"
       ],
       "stars": 10825,
-      "forks": 1816,
-      "pushedAt": "2026-12-07T13:30:23.000Z",
+      "forks": 1817,
+      "pushedAt": "2026-12-08T10:16:26.000Z",
       "license": "MIT",
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
@@ -365,20 +365,20 @@
         "numpy",
         "tensorflow"
       ],
-      "stars": 4610,
+      "stars": 4611,
       "forks": 1599,
       "pushedAt": "2026-11-30T09:34:26.000Z",
       "license": "Apache-2.0",
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:machine-learning topic:datasets language:Python"
       ],
-      "score": 43.13,
-      "reason": "Datasets and scientific tools resource; 4610 GitHub stars."
+      "score": 43.1,
+      "reason": "Datasets and scientific tools resource; 4611 GitHub stars."
     },
     {
       "id": 389571254,
@@ -394,18 +394,18 @@
         "nlp"
       ],
       "stars": 914,
-      "forks": 150,
-      "pushedAt": "2026-12-07T10:29:48.000Z",
+      "forks": 152,
+      "pushedAt": "2026-12-08T13:43:52.000Z",
       "license": "Apache-2.0",
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "topic:machine-learning topic:datasets language:Python"
       ],
-      "score": 39.8,
+      "score": 39.81,
       "reason": "Datasets and scientific tools resource; 914 GitHub stars."
     },
     {
@@ -420,20 +420,20 @@
         "python",
         "statistics"
       ],
-      "stars": 68514,
-      "forks": 27769,
-      "pushedAt": "2026-12-07T12:10:22.000Z",
+      "stars": 68530,
+      "forks": 27782,
+      "pushedAt": "2026-12-08T11:51:55.000Z",
       "license": "BSD-3-Clause",
       "category": "datasets",
       "sourceQuery": "repo:scikit-learn/scikit-learn",
-      "fetchedAt": "2026-12-07T14:05:31.267Z",
+      "fetchedAt": "2026-12-08T14:49:54.892Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
         "repo:scikit-learn/scikit-learn"
       ],
       "score": 34.18,
-      "reason": "Datasets and scientific tools resource; 68514 GitHub stars."
+      "reason": "Datasets and scientific tools resource; 68530 GitHub stars."
     },
     {
       "id": 174281291,
@@ -451,7 +451,7 @@
       "license": "Apache-2.0",
       "category": "datasets",
       "sourceQuery": "topic:machine-learning topic:datasets language:Python",
-      "fetchedAt": "2026-12-07T14:05:28.859Z",
+      "fetchedAt": "2026-12-08T14:49:52.378Z",
       "provenance": "github",
       "stale": false,
       "sourceQueries": [
