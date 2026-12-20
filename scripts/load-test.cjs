@@ -25,7 +25,7 @@ function options(input = {}) {
     throw new Error("Target must be the owned neural-math-lab.pages.dev origin or a loopback test server.");
   }
   value.url = target.origin;
-  const ranges = { vus: [1, 10000, true], rampSeconds: [0, 600], holdSeconds: [.05, 600],
+  const ranges = { vus: [1, local ? 25000 : 10000, true], rampSeconds: [0, 600], holdSeconds: [.05, 600],
     thinkSeconds: [.01, 600], maxInflight: [1, 256, true], maxRps: [1, 1000], connections: [1, 16, true],
     timeoutSeconds: [.05, 60], readyGraceSeconds: [.05, 120], maxRequests: [1, 200000, true],
     maxWireBytes: [1024, 3 * 1024 ** 3, true], maxFailureRate: [0, .1], maxP95Ms: [1, 60000],
@@ -261,7 +261,7 @@ async function runLoadTest(input = {}, onProgress = () => {}, signal = null) {
   return {
     schemaVersion: 2, startedAt, finishedAt: new Date().toISOString(), config: cfg,
     scenario: { routes: ROUTES, workload: "One HTML navigation per virtual user, followed by think time; routes rotate.",
-      excluded: ["CSS/JavaScript/font subrequests", "real browser execution and interaction CPU", "independent devices/IP addresses", "multi-region delivery", "10,000 simultaneous in-flight HTTP requests"],
+      excluded: ["CSS/JavaScript/font subrequests", "real browser execution and interaction CPU", "independent devices/IP addresses", "multi-region delivery", "one simultaneous in-flight HTTP request per user"],
       readiness: "Full-target hold starts only after every VU completes a verified successful first page response.",
       responseVerification: "HTTP 200, HTML content type, streamed decompression, route-specific title, SHA-256 of the entire decoded response matching the known build, minimum bytes and matching Content-Length when supplied." },
     passed: Object.values(checks).every(Boolean), checks, abortReason,

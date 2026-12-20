@@ -186,6 +186,15 @@ test("switching advanced labs reuses one script and stylesheet; reading pages sh
   }
 });
 
+test("the published home page bundles the checklist and keys it to the four lesson guides", () => {
+  const home = read("index.html");
+  const bundle = assetLinks(home, "js").find(name => name.startsWith("/assets/site."));
+  assert.ok(bundle && read(bundle.slice(1)).includes(fs.readFileSync(path.join(root, "site/learning-path.js"), "utf8")));
+  assert.match(home, /id="lesson-summary" hidden/);
+  assert.deepEqual([...home.matchAll(/data-lesson="([^"]+)"/g)].map(match => match[1]),
+    lessonSlugs.filter(slug => slug.endsWith("mathematics")));
+});
+
 test("bad equations and unresolved guide references fail the build instead of publishing broken lessons", () => {
   assert.throws(() => renderLesson("mathematics", "# Broken\n\n$\\notARealMathCommand{x}$"), /Undefined control sequence/);
   assert.throws(() => renderLesson("mathematics", "[Missing](unknown-guide.md)"), /Unknown lesson/);

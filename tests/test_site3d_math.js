@@ -83,3 +83,20 @@ test("gradient descent path achieves strict descent under small step sizes and a
     }
   }
 });
+
+test("cached surfaces match uncached geometry as the mode, phase, preset and rate change", () => {
+  const cache = {};
+  for (const mode of ["landscape", "manifold", "network"]) {
+    const first = M.buildSceneData({ mode, phase: 0 }, cache);
+    const next = M.buildSceneData({ mode, phase: 0.8 }, cache);
+    assert.equal(next.buffers.pos, first.buffers.pos);
+    assert.notEqual(next.summary.readout, first.summary.readout);
+    assert.deepEqual(next, M.buildSceneData({ mode, phase: 0.8 }));
+    const settings = { mode, rate: 0.33, phase: 0.8 };
+    const changed = M.buildSceneData(settings, cache);
+    assert.equal(changed.buffers.pos === first.buffers.pos, mode !== "manifold");
+    assert.deepEqual(changed, M.buildSceneData(settings));
+    settings.preset = "xor";
+    assert.deepEqual(M.buildSceneData(settings, cache), M.buildSceneData(settings));
+  }
+});

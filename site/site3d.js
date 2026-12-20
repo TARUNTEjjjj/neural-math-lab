@@ -42,13 +42,14 @@
   const LINE_VS = `#version 300 es
     in vec3 aPos;
     in vec4 aCol;
+    in float aSize;
     uniform mat4 uMvp;
     uniform float uPointSize;
     out vec4 vCol;
     void main() {
       vCol = aCol;
       gl_Position = uMvp * vec4(aPos, 1.0);
-      gl_PointSize = uPointSize;
+      gl_PointSize = max(1.0, aSize * uPointSize);
     }`;
 
   const LINE_FS = `#version 300 es
@@ -114,7 +115,7 @@
 
     const posB = gl.createBuffer(), normB = gl.createBuffer(), colB = gl.createBuffer();
     const lPosB = gl.createBuffer(), lColB = gl.createBuffer();
-    const pPosB = gl.createBuffer(), pColB = gl.createBuffer();
+    const pPosB = gl.createBuffer(), pColB = gl.createBuffer(), pSizeB = gl.createBuffer();
 
     const vaoSurf = gl.createVertexArray();
     gl.bindVertexArray(vaoSurf);
@@ -138,8 +139,10 @@
     gl.bindVertexArray(vaoPt);
     bindAttr(lineProg, "aPos", pPosB, 3);
     bindAttr(lineProg, "aCol", pColB, 4);
+    bindAttr(lineProg, "aSize", pSizeB, 1);
     gl.bindVertexArray(null);
 
+    let uploadedMesh = null;
     return {
       kind: "webgl2",
       render(scene, mvp, eye, width, height, dpr) {
@@ -157,9 +160,12 @@
           gl.uniformMatrix4fv(gl.getUniformLocation(surfProg, "uMvp"), false, mvp);
           gl.uniform3f(gl.getUniformLocation(surfProg, "uEye"), eye[0], eye[1], eye[2]);
           gl.bindVertexArray(vaoSurf);
-          gl.bindBuffer(gl.ARRAY_BUFFER, posB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.pos), gl.DYNAMIC_DRAW);
-          gl.bindBuffer(gl.ARRAY_BUFFER, normB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.norm), gl.DYNAMIC_DRAW);
-          gl.bindBuffer(gl.ARRAY_BUFFER, colB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.col), gl.DYNAMIC_DRAW);
+          if (uploadedMesh !== b.pos) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, posB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.pos), gl.STATIC_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, normB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.norm), gl.STATIC_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, colB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.col), gl.STATIC_DRAW);
+            uploadedMesh = b.pos;
+          }
           gl.drawArrays(gl.TRIANGLES, 0, b.pos.length / 3);
         }
         if (b.linePos.length) {
@@ -176,10 +182,11 @@
           gl.useProgram(lineProg);
           gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMvp"), false, mvp);
           gl.uniform1f(gl.getUniformLocation(lineProg, "uIsPoint"), 1.0);
-          gl.uniform1f(gl.getUniformLocation(lineProg, "uPointSize"), 11.5 * dpr);
+          gl.uniform1f(gl.getUniformLocation(lineProg, "uPointSize"), dpr);
           gl.bindVertexArray(vaoPt);
           gl.bindBuffer(gl.ARRAY_BUFFER, pPosB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.ptPos), gl.DYNAMIC_DRAW);
           gl.bindBuffer(gl.ARRAY_BUFFER, pColB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.ptCol), gl.DYNAMIC_DRAW);
+          gl.bindBuffer(gl.ARRAY_BUFFER, pSizeB); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.ptSize), gl.DYNAMIC_DRAW);
           gl.drawArrays(gl.POINTS, 0, b.ptPos.length / 3);
         }
         gl.bindVertexArray(null);
@@ -262,17 +269,25 @@
     let rafId = 0;
     let lastTime = 0;
     let resizeRaf = 0;
+    const sceneCache = {};
+    let inView = true;
+    let contextLost = false;
+    let lastReadout = 0;
+    const visible = () => inView && !document.hidden;
 
     let backend = canvas ? (createWebGL2Backend(canvas) || createCanvas2DBackend(canvas)) : null;
 
     const isPaused = () => Boolean(reduceQuery.matches || state.userPaused);
+
+    const canAnimate = () => backend && !contextLost && visible() && !isPaused();
 
     function syncUi(scene) {
       section.dataset.mode = state.mode;
       section.dataset.preset = state.preset;
       section.dataset.renderer = backend ? backend.kind : "none";
       section.dataset.motion = isPaused() ? "paused" : "running";
-      if (rendererBadge) rendererBadge.textContent = backend?.kind === "webgl2" ? "WebGL2 3D" : "Canvas 2D";
+      if (rendererBadge) rendererBadge.textContent = contextLost ? "Restoring graphics…"
+        : !backend ? "Graphics unavailable" : backend.kind === "webgl2" ? "WebGL2 3D" : "Canvas 2D";
       if (motionBadge) motionBadge.textContent = reduceQuery.matches ? "Reduced motion" : state.userPaused ? "Paused" : "Live flow";
       if (pauseBtn) {
         pauseBtn.setAttribute("aria-pressed", String(isPaused()));
@@ -289,11 +304,18 @@
       if (titleEl) titleEl.textContent = scene.summary.title;
       if (descEl) descEl.textContent = scene.summary.subtitle;
       if (formulaEl) formulaEl.textContent = scene.summary.formula;
-      if (readoutEl) readoutEl.textContent = scene.summary.readout;
+      if (readoutEl) {
+        // Announce manual changes while paused, never the stream of animation samples.
+        readoutEl.setAttribute("aria-live", isPaused() ? "polite" : "off");
+        readoutEl.textContent = scene.summary.readout;
+      }
     }
 
     function drawFrame(updateCopy = false) {
-      if (!canvas || !backend) return;
+      if (!updateCopy && (!backend || contextLost || !visible())) return;
+      const scene = M.buildSceneData({ ...state, phase }, sceneCache);
+      if (updateCopy) syncUi(scene);
+      if (!backend || contextLost || !visible()) return;
       const host = stage || canvas;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const cssW = Math.max(240, Math.round(host.clientWidth || 560));
@@ -304,40 +326,73 @@
         canvas.width = width;
         canvas.height = height;
       }
-      const scene = M.buildSceneData({ ...state, phase });
       const eye = M.orbitCameraEye(camera.yaw, camera.pitch, camera.distance);
       const view = M.lookAtMatrix4(eye, [0, 0, 0], [0, 1, 0]);
       const proj = M.perspectiveMatrix4(0.68, width / Math.max(1, height), 0.1, 30);
       const mvp = M.mat4Mul(proj, view);
       const ok = backend.render(scene, mvp, eye, width, height, dpr);
-      if (!ok && backend.kind === "webgl2") {
-        backend = createCanvas2DBackend(canvas);
-        if (backend) backend.render(scene, mvp, eye, width, height, dpr);
+      if (!ok) {
+        contextLost = true;
+        stopLoop();
+        return;
       }
-      if (updateCopy) syncUi(scene);
+      if (!updateCopy && readoutEl && lastTime - lastReadout >= 150) {
+        if (readoutEl.textContent !== scene.summary.readout) readoutEl.textContent = scene.summary.readout;
+        lastReadout = lastTime;
+      }
     }
 
     function tick(now) {
       rafId = 0;
-      if (isPaused()) return;
+      if (!canAnimate()) return;
       const dt = lastTime ? Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
       lastTime = now;
       phase += dt * 0.45;
       camera.yaw += dt * 0.16;
       drawFrame(false);
-      rafId = requestAnimationFrame(tick);
+      if (canAnimate()) rafId = requestAnimationFrame(tick);
     }
 
     function scheduleLoop() {
-      if (rafId || isPaused()) return;
+      if (rafId || !canAnimate()) return;
       lastTime = performance.now();
       rafId = requestAnimationFrame(tick);
     }
 
     function stopLoop() {
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
       lastTime = 0;
     }
+
+    function syncVisibility() {
+      if (!visible() || contextLost) { stopLoop(); return; }
+      drawFrame(true);
+      scheduleLoop();
+    }
+
+    document.addEventListener("visibilitychange", syncVisibility);
+    if (stage && typeof IntersectionObserver === "function") {
+      const observer = new IntersectionObserver(entries => {
+        inView = entries[entries.length - 1].isIntersecting;
+        syncVisibility();
+      });
+      observer.observe(stage);
+    }
+
+    // The canvas remains bound to WebGL after a loss. Rebuild its GPU resources
+    // on restoration and preserve the current model, camera and pause state.
+    canvas?.addEventListener("webglcontextlost", event => {
+      event.preventDefault();
+      contextLost = true;
+      stopLoop();
+      drawFrame(true);
+    });
+    canvas?.addEventListener("webglcontextrestored", () => {
+      backend = createWebGL2Backend(canvas);
+      contextLost = false;
+      syncVisibility();
+    });
 
     section.addEventListener("click", (event) => {
       const mBtn = event.target.closest?.("[data-nml-mode]");
@@ -387,6 +442,7 @@
       stage.addEventListener("pointerup", endDrag);
       stage.addEventListener("pointercancel", endDrag);
       stage.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.key === "ArrowLeft") { e.preventDefault(); camera.yaw -= 0.15; drawFrame(false); }
         else if (e.key === "ArrowRight") { e.preventDefault(); camera.yaw += 0.15; drawFrame(false); }
         else if (e.key === "ArrowUp") { e.preventDefault(); camera.pitch = M.clamp(camera.pitch + 0.12, -1.35, 1.35); drawFrame(false); }
@@ -400,7 +456,7 @@
 
     const ro = typeof ResizeObserver === "function" && stage
       ? new ResizeObserver(() => {
-          if (resizeRaf) return;
+          if (resizeRaf || !visible() || contextLost) return;
           resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; drawFrame(false); });
         })
       : null;

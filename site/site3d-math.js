@@ -302,14 +302,8 @@
     return { minZ, maxZ, denom };
   }
 
-  function buildSceneData(state = {}) {
-    const mode = MODES.includes(state.mode) ? state.mode : "landscape";
-    const presetKey = PRESETS[state.preset] ? state.preset : "moons";
-    const preset = PRESETS[presetKey];
-    const rate = clamp(Number(state.rate ?? 0.16), 0.02, 0.42);
-    const phase = Number(state.phase ?? 0.4);
-
-    const buf = { pos: [], norm: [], col: [], linePos: [], lineCol: [], ptPos: [], ptCol: [], ptSize: [], tris: [], lines: [], pts: [] };
+  function buildSurface(mode, presetKey, rate) {
+    const buf = { pos: [], norm: [], col: [], linePos: [], lineCol: [], tris: [], lines: [] };
     // Subtle 3D floor reference frame
     for (let k = -2; k <= 2; k++) {
       const c = k === 0 ? [0.46, 0.72, 0.66, 0.38] : [0.45, 0.64, 0.6, 0.16];
@@ -317,16 +311,42 @@
       pushSeg(buf, [-1.65, -0.78, k * 0.8], [1.65, -0.78, k * 0.8], c);
     }
 
-    let summary = { title: "", subtitle: "", formula: "", readout: "" };
-
+    const surface = { mode, presetKey, rate, buf };
     if (mode === "landscape") {
-      const coupling = presetKey === "xor" ? 0.85 : presetKey === "circles" ? 1.25 : 1.05;
-      const lambda = 0.22;
-      const stats = addGridSurface(buf, 26, 26, (w1, w2) => {
-        const s = evaluateLossSurface(w1, w2, lambda, coupling);
+      surface.coupling = presetKey === "xor" ? 0.85 : presetKey === "circles" ? 1.25 : 1.05;
+      surface.stats = addGridSurface(buf, 26, 26, (w1, w2) => {
+        const s = evaluateLossSurface(w1, w2, 0.22, surface.coupling);
         return { h: s.loss, gx: s.gradient[0], gz: s.gradient[1], raw: s.loss };
       });
-      const trail = traceDescentPath([1.25, 1.15], rate, 26, lambda, coupling);
+    } else if (mode === "manifold") {
+      const amp = surface.amp = 0.72 + rate * 1.4;
+      surface.stats = addGridSurface(buf, 26, 26, (x1, x2) => {
+        const res = evaluateMLP(PRESETS[presetKey], x1, x2);
+        return { h: res.p * amp, gx: res.gradient[0] * amp, gz: res.gradient[1] * amp, raw: res.p };
+      }, 0.95);
+    }
+    return surface;
+  }
+
+  // Passing a studio-local cache shares only the read-only mesh across frames.
+  function buildSceneData(state = {}, cache = {}) {
+    const mode = MODES.includes(state.mode) ? state.mode : "landscape";
+    const presetKey = PRESETS[state.preset] ? state.preset : "moons";
+    const preset = PRESETS[presetKey];
+    const rate = clamp(Number(state.rate ?? 0.16), 0.02, 0.42);
+    const phase = Number(state.phase ?? 0.4);
+    if (cache.surface?.mode !== mode || cache.surface.presetKey !== presetKey ||
+        (mode === "manifold" && cache.surface.rate !== rate)) {
+      cache.surface = buildSurface(mode, presetKey, rate);
+    }
+    const { buf: base, stats, coupling, amp } = cache.surface;
+    const buf = {
+      ...base, linePos: base.linePos.slice(), lineCol: base.lineCol.slice(), lines: base.lines.slice(),
+      ptPos: [], ptCol: [], ptSize: [], pts: []
+    };
+    let summary;
+    if (mode === "landscape") {
+      const trail = traceDescentPath([1.25, 1.15], rate, 26, 0.22, coupling);
       const yMap = (loss) => ((loss - stats.minZ) / stats.denom - 0.5) * 1.45;
       for (let i = 0; i < trail.length - 1; i++) {
         const a = trail[i], b = trail[i + 1];
@@ -346,11 +366,6 @@
         readout: `J = ${head.loss.toFixed(3)} · ‖∇J‖ = ${head.gradNorm.toFixed(3)} · tr(H) = ${(head.hessian[0][0] + head.hessian[1][1]).toFixed(2)} · step ${idx}/${trail.length - 1}`
       };
     } else if (mode === "manifold") {
-      const amp = 0.72 + rate * 1.4;
-      const stats = addGridSurface(buf, 26, 26, (x1, x2) => {
-        const res = evaluateMLP(preset, x1, x2);
-        return { h: res.p * amp, gx: res.gradient[0] * amp, gz: res.gradient[1] * amp, raw: res.p };
-      }, 0.95);
       const yMap = (val) => ((val - stats.minZ) / stats.denom - 0.5) * 1.45 * 0.95;
       const midY = yMap(0.5 * amp);
       pushSeg(buf, [-1.65, midY, -1.65], [1.65, midY, -1.65], [0.96, 0.85, 0.45, 0.65]);

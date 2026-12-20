@@ -237,3 +237,11 @@ Installed apps check for a new deployed application release every 15 minutes whi
 The resource collection is stored separately from application code. Updating code keeps the latest saved collection and the verified offline resource page. When the main page cannot load offline, the installed app opens that saved library. External repository pages and downloads still need internet access.
 
 Interactive lab pages defer automatic reloads to preserve their temporary experiments. Return to the learning home to allow the update to apply.
+
+## Local traffic check
+
+When a local resource catalog is available, background updates spread over 30 seconds at startup and after each 15-minute interval. Opening the library or refreshing manually checks immediately.
+
+After building, run `node scripts/check-capacity.mjs dist`. The local HTTP model revalidates the entry page for 25,000 visits with 99% current validators and checks the release marker where present. It uses up to 24 concurrent requests. It excludes real browsers, cold asset downloads, application APIs and production CDN behavior.
+
+For a longer HTTP/2 check, run `node scripts/local-cohort.cjs` from the project root after building. It starts a loopback server with four gzip-compressed documents and checks each decoded response against the build. It adds 25,000 virtual readers over 30 seconds, then holds the full cohort for 31 seconds with 30 seconds between navigations per reader. The generator caps concurrency at 64 streams and throughput at 1,000 requests per second. Only loopback accepts this larger cohort.

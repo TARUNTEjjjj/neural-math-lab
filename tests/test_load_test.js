@@ -30,6 +30,8 @@ test("capacity harness rejects unrelated hosts, unsafe origins, and unbounded co
   for (const url of ["https://example.com", "https://neural-math-lab.pages.dev/anything", "http://neural-math-lab.pages.dev", "https://a:b@neural-math-lab.pages.dev", "https://neural-math-lab.pages.dev/?x=1"]) {
     assert.throws(() => options({ url }), /Target/);
   }
+  assert.equal(options({ url: "http://127.0.0.1", vus: 25000 }).vus, 25000);
+  assert.throws(() => options({ url: "http://127.0.0.1", vus: 25001 }));
   assert.equal(options({ url: "http://127.0.0.1:8099" }).url, "http://127.0.0.1:8099");
   for (const invalid of [{ vus: 10001 }, { vus: 1.5 }, { maxInflight: 10000 }, { maxRps: Infinity }, { connections: 30 }, { thinkSeconds: 0 }]) {
     assert.throws(() => options(invalid));

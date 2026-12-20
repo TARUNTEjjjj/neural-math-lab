@@ -149,6 +149,8 @@ function buildSite(output = path.join(ROOT, "dist")) {
       fs.readFileSync(path.join(ROOT, "site/site3d-math.js")),
       Buffer.from("\n"),
       fs.readFileSync(path.join(ROOT, "site/site3d.js")),
+      Buffer.from("\n;\n"),
+      fs.readFileSync(path.join(ROOT, "site/learning-path.js")),
     ]),
   );
   function withSharedStyle(html) {
